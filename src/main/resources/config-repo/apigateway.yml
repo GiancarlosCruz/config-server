@@ -1,0 +1,97 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      # Descubrimiento automático via Eureka
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+
+      # Rutas explícitas por microservicio
+      routes:
+        # PÚBLICA — sin filtro JWT
+        - id: authservice
+          uri: lb://AUTHSERVICE
+          predicates:
+            - Path=/api/v1/auth/**
+          filters:
+            - StripPrefix=0
+
+        #  PROTEGIDAS — con filtro JWT
+        - id: customerservice
+          uri: lb://CUSTOMERSERVICE
+          predicates:
+            - Path=/api/v1/customers/**
+          filters:
+            - StripPrefix=0
+            - AuthenticationFilter
+
+        - id: accountservice
+          uri: lb://ACCOUNTSERVICE
+          predicates:
+            - Path=/api/v1/accounts/**
+          filters:
+            - StripPrefix=0
+            - AuthenticationFilter
+
+        - id: creditservice
+          uri: lb://CREDITSERVICE
+          predicates:
+            - Path=/api/v1/credits/**
+          filters:
+            - StripPrefix=0
+            - AuthenticationFilter
+
+        - id: cardservice
+          uri: lb://CARDSERVICE
+          predicates:
+            - Path=/api/v1/credit-cards/**
+          filters:
+            - StripPrefix=0
+            - AuthenticationFilter
+
+        - id: transactionservice
+          uri: lb://TRANSACTIONSERVICE
+          predicates:
+            - Path=/api/v1/transactions/**
+          filters:
+            - StripPrefix=0
+            - AuthenticationFilter
+
+        - id: debitcardservice
+          uri: lb://DEBITCARDSERVICE
+          predicates:
+            - Path=/api/v1/debit-cards/**
+          filters:
+            - StripPrefix=0
+            - AuthenticationFilter
+        - id: yankiservice
+          uri: lb://YANKISERVICE
+          predicates:
+            - Path=/api/v1/yanki/**
+          filters:
+            - StripPrefix=0
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    com.bancarysystem: DEBUG

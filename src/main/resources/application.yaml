@@ -1,0 +1,23 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: configserver
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: classpath:/config-repo
+          # Ruta a la carpeta local con los yml de cada MS
+          #search-locations: file:./src/main/resources/config-repo/Hola Es
+  profiles:
+    active: native   # ← usa sistema de archivos local, no Git
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  health:
+    defaults:
+      enabled: true
